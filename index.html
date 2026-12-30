@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141b19" />
+    <meta name="description" content="兵士を指揮して城を守るタワーディフェンス" />
+    <title>CASTLE DEFENSE</title>
+    <script type="module" crossorigin src="./assets/index-DTox6zG8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CNVivQAr.css">
+  </head>
+  <body>
+    <main class="shell">
+      <!-- <header class="page-header">
+        <a class="wordmark" href="./"><span class="brand-icon" aria-hidden="true">♜</span> CASTLE<span class="brand-light">DEFENSE</span><span class="prototype">PROTOTYPE</span></a>
+        <span class="edition"><i></i> LOCAL PLAYTEST <span>/ 01</span></span>
+      </header> -->
+      <section class="intro">
+        <!-- <div><p class="eyebrow">THE WHITEKEEP CAMPAIGN</p><h1>最後の砦を、守り抜け。</h1><p class="lead">弓兵を配備し、兵士を指揮する。ひとつの拠点が残る限り、戦いは続く。</p></div> -->
+        <div class="stage-label"><span id="stage-number">STAGE 01</span><strong id="stage-name">白石の城</strong><small style="display: none;">固定1画面 / <span id="field-size"></span></small></div>
+      </section>
+      <section class="game-panel" aria-label="城防衛ゲーム">
+        <div class="hud">
+          <div class="phase"><span class="hud-label">BATTLE STATUS</span><strong id="phase" data-strategy-label="戦略思考中">配置準備</strong></div>
+          <div class="stat"><span class="hud-label">WAVE</span><strong id="wave">—</strong></div>
+          <div class="stat"><span class="hud-label">残存拠点</span><strong id="bases-count">3 <small>/ 3</small></strong></div>
+          <div class="stat"><span class="hud-label">撃破 / 総数</span><strong id="kills">—</strong></div>
+          <div class="stat"><span class="hud-label">経過時間</span><strong id="time">00:00</strong></div>
+          <div class="stat"><span class="hud-label">ステージ</span><strong id="hud-stage-name">—</strong></div>
+          <div class="wallet" aria-live="polite"><span>所持金</span><strong id="gold">—</strong><span>G</span></div>
+          <!-- 戦略思考中の再開案内。表示する文章はここで変更できます。 -->
+          <span id="strategy-hint" class="strategy-hint" hidden>「戦闘開始」または何もない所を右クリックで再開</span>
+          <div class="hud-actions"><button id="open-unit-roster" class="button secondary" type="button" aria-haspopup="dialog" aria-controls="unit-roster">ユニット一覧</button><button id="open-game-menu" class="button secondary" type="button" aria-haspopup="dialog" aria-controls="game-menu">メニュー</button><button id="pause" class="button secondary" type="button" disabled>一時停止</button><button id="start" class="button primary" type="button">戦闘開始 <span aria-hidden="true">→</span></button></div>
+        </div>
+        <div class="arena">
+          <div id="game" tabindex="0" role="application" aria-label="キャラを左クリックで選択すると時間停止。地面を左クリックで移動。回復や魔法はメニューから選び、対象や地点を左クリック。確定で再開、右クリックかEscapeで取消。" aria-describedby="field-note wizard-guide"></div>
+          <div id="unit-selection-box" class="unit-selection-box" hidden></div>
+          <div id="unit-action-ring" class="unit-action-ring" aria-label="選択ユニットの操作" hidden>
+            <div id="ring-upgrade-slot" class="ring-upgrade-slot"></div>
+          </div>
+          <section id="unit-commands" class="unit-commands" role="dialog" aria-labelledby="command-title" aria-describedby="command-status" hidden>
+            <div id="unit-automation" class="unit-automation">
+              <div id="behavior-options" class="order-option"><span>行動</span><div role="group" aria-label="行動パターン"><button type="button" data-behavior="guard" aria-pressed="false">拠点防衛</button><button type="button" data-behavior="assault" aria-pressed="false">殲滅</button><button type="button" data-behavior="escort" aria-pressed="false">護衛</button></div></div>
+              <div id="hp-retreat-options" class="order-option"><span>HP撤退</span><div role="group" aria-label="HP撤退条件"><button type="button" data-retreat-hp="0" aria-pressed="false">なし</button><button type="button" data-retreat-hp="0.2" aria-pressed="false">20％以下</button><button type="button" data-retreat-hp="0.4" aria-pressed="false">40％以下</button></div></div>
+              <div id="mp-retreat-options" class="order-option"><span>MP＝0</span><div role="group" aria-label="MP枯渇時の撤退"><button type="button" data-retreat-mp="false" aria-pressed="false">撤退しない</button><button type="button" data-retreat-mp="true" aria-pressed="false">撤退する</button></div></div>
+              <div id="magic-policy-options" class="order-option"><span>魔法方針</span><div role="group" aria-label="魔法の使用方針"><button type="button" data-magic-policy="manual" aria-pressed="false">手動</button><button type="button" data-magic-policy="aggressive" aria-pressed="false">積極的</button><button type="button" data-magic-policy="balanced" aria-pressed="false">バランス</button><button type="button" data-magic-policy="conserve" aria-pressed="false">MP節約</button></div></div>
+              <div id="magic-reserve-options" class="order-option"><span>使用後MP</span><div role="group" aria-label="自動魔法の使用後に残すMP"><button type="button" data-magic-reserve="0" aria-pressed="false">0％</button><button type="button" data-magic-reserve="0.25" aria-pressed="false">25％</button><button type="button" data-magic-reserve="0.5" aria-pressed="false">50％</button><button type="button" data-magic-reserve="0.75" aria-pressed="false">75％</button></div></div>
+              <div id="heal-range-options" class="order-option"><span>回復に向かう範囲</span><div role="group" aria-label="僧侶の自動回復範囲"><button type="button" data-heal-range="unlimited" aria-pressed="false">無制限</button><button type="button" data-heal-range="medium" aria-pressed="false">中間</button><button type="button" data-heal-range="narrow" aria-pressed="false">狭い</button><button type="button" data-heal-range="manual" aria-pressed="false">手動</button></div></div>
+              <p id="automation-status"></p>
+              <details id="unit-settings-details" class="unit-settings-details">
+                <summary>詳細</summary>
+                <div id="unit-settings-explanations" class="unit-settings-explanations"></div>
+              </details>
+            </div>
+            <strong id="command-title"></strong><div class="command-buttons"><button id="command-settings" class="button primary" type="button" aria-expanded="false" aria-controls="unit-automation unit-level-up" title="行動設定・レベルアップ">設定</button><button id="command-heal" class="button primary" type="button">回復</button><button id="command-blessing" class="button primary" type="button" hidden>守りの祝福</button><button id="command-explosion" class="button primary" type="button" hidden>エクスプロージョン</button><button id="command-slow" class="button primary" type="button" hidden>スロー</button><button id="command-sap" class="button primary" type="button" hidden>ウイーク</button></div><p id="command-status"></p>
+          </section>
+          <section id="unit-level-up" class="unit-level-up" role="dialog" aria-label="ユニットのレベルアップ" hidden>
+            <strong id="level-up-status"></strong>
+            <dl id="level-up-changes" class="level-up-changes"></dl>
+            <button id="level-up-button" class="button primary" type="button">レベルアップ</button>
+          </section>
+          <section id="enemy-info" class="enemy-info" role="dialog" aria-labelledby="enemy-info-name" hidden>
+            <header><strong id="enemy-info-name"></strong><button id="enemy-info-close" type="button" aria-label="敵の詳細を閉じる">×</button></header>
+            <div id="enemy-info-body" class="enemy-info-body"></div>
+            <p id="enemy-info-description" class="enemy-info-description"></p>
+            <small>詳細表示中は時間停止。閉じる・右クリック・Escで戻る</small>
+          </section>
+          <div id="pause-overlay" class="pause-overlay" hidden><span>Ⅱ</span><strong>一時停止中</strong><small>「再開」で戦闘に戻ります</small></div>
+          <div id="result" class="result-overlay" hidden>
+            <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-caption">
+              <span class="result-emblem" aria-hidden="true">♜</span><p class="eyebrow" id="result-eyebrow">DEFENSE COMPLETE</p><h2 id="result-title">STAGE CLEAR</h2><p id="result-caption"></p>
+              <div class="result-stats"><div><span>撃破数</span><strong id="result-kills"></strong></div><div><span>残存拠点</span><strong id="result-bases"></strong></div><div><span>防衛時間</span><strong id="result-time"></strong></div></div>
+              <!-- 旧クリア報酬の表示。将来、城・拠点の残り具合によるトロフィー等への転用候補。
+              <section id="clear-reward" class="clear-reward" aria-label="クリア報酬の内訳" hidden>
+                <p class="eyebrow">CLEAR REWARD</p><div id="reward-details" class="reward-details"></div>
+                <div class="reward-total"><span>獲得合計</span><strong id="reward-total"></strong></div>
+                <p class="reward-balance" id="reward-balance"></p>
+              </section>
+              -->
+              <button id="result-stage-select" class="button" type="button">ステージ選択</button>
+              <button id="next-stage" class="button primary" type="button" hidden>次のステージへ <span aria-hidden="true">→</span></button>
+              <button id="restart-campaign" class="button primary" type="button" hidden>ステージ1から遊ぶ <span aria-hidden="true">↻</span></button>
+              <button id="restart" class="button secondary" type="button">このステージをやり直す <span aria-hidden="true">↻</span></button><small id="result-money-note">ステージ移動時はHP・配置を初期化します</small>
+            </div>
+          </div>
+        </div>
+        <div class="field-footer"><span><i></i><span id="field-note">メニューでユニットを購入して配置。準備ができたら「戦闘開始」。</span></span><span id="spawn-note">ARCHERS 0 / 6</span></div>
+        <p class="camera-guide">Ctrl＋クリック：追加選択 ／ Ctrl＋ドラッグ：範囲選択 ／ 左ドラッグ・画面端・WASD・矢印キー：スクロール ／ マウスホイール：拡大・縮小（指示中も操作できます）</p>
+      </section>
+
+      
+
+      <section class="below-field">
+        <div class="base-overview"><p class="eyebrow">STRONGHOLDS <span>いずれか1拠点を守れば勝利</span></p><div id="base-cards" class="base-cards"></div></div>
+        <div class="orders"><p class="eyebrow">FIELD ORDERS</p><p id="selection-note" aria-live="polite">キャラを左クリックで選択。1回の指示で選択解除。</p><div class="legend" id="unit-legend" aria-label="ユニットの種類"></div></div>
+      </section>
+      <div class="stage-toolbar"><button id="stage-select" class="button" type="button">ステージ選択</button><span id="stage-summary"></span></div>
+      <section class="guide" aria-label="操作方法">
+        <div class="guide-title"><p class="eyebrow">HOW TO PLAY</p><h2>配備。指揮。防衛。</h2></div>
+        <div class="guide-item"><span class="guide-number">01</span><div><h3>メニュー / ユニットを購入</h3><p><span id="placement-guide">準備中に空き台座へ配備。</span><br>射程内の敵に、自動で矢を放ちます。</p></div></div>
+        <div class="guide-item"><span class="guide-number">02</span><div><h3>左クリック → 左クリック / 指揮</h3><p>青い兵士を選び、目的地を指定。<br>指示後は選択解除。次はもう一度選択。</p></div></div>
+        <div class="guide-item"><span class="guide-number">03</span><div><h3 id="clear-goal">全Waveを撃破 / 防衛成功</h3><p>全拠点の陥落でゲームオーバー。<br>タブを離れると自動で一時停止します。</p></div></div>
+      </section>
+      <p class="cleric-guide">僧侶（白青）：選択して地面を左クリックで移動。「回復」を選んだ場合は回復したい味方を左クリック。全キャラ共通で、選択から指示の確定・取消まで時間停止。右クリック / Escで取消できます。</p>
+      <p class="cleric-guide" id="wizard-guide"></p>
+      <p class="cleric-guide" id="warlock-guide"></p>
+      <p class="cleric-guide">魔法の泉（青い円）：範囲内でHPを徐々に回復し、MP回復が7倍速。キャラを選択し、泉を直接クリックすると移動します。</p>
+      <p class="cleric-guide" id="map-guide"></p>
+      <p class="cleric-guide" id="fortification-guide"></p>
+      <p class="cleric-guide" id="wall-status" aria-live="polite"></p>
+      <section aria-labelledby="game-menu-audio-title">
+          <h3 id="game-menu-audio-title">音量</h3>
+          <div class="audio-controls"><button id="audio-toggle" class="button secondary" type="button" aria-pressed="true">効果音 ON</button><label for="audio-volume">音量</label><input id="audio-volume" type="range" min="0" max="100" value="45" aria-label="効果音の音量"></div>
+      </section>
+      <footer class="page-footer"><span>CASTLE DEFENSE <span>/ 図形でつくる、防衛戦の第一歩。</span></span><span>DEPLOY · COMMAND · DEFEND</span></footer>
+    </main>
+    <dialog id="game-menu" class="game-menu" aria-labelledby="game-menu-title">
+      <header class="game-menu-header"><h2 id="game-menu-title">ユニット購入</h2>
+        <span>所持金 <strong id="shop-gold"></strong></span>
+        <button id="game-menu-close" class="button secondary" type="button">閉じる</button>
+      </header>
+      <div class="game-menu-content">
+        <!-- 一覧の順番はsrc/data/shop.ts。名前・費用・説明文は各キャラファイルのSHOPで設定する。 -->
+        <section aria-label="購入するユニットを選択">
+          <!-- <div class="shop-heading"><h3 id="unit-shop-title">ユニット購入</h3></div>
+          <p class="shop-distance-guide">距離1は標準キャラ約1体分。移動速度は1秒あたりの距離です。</p> -->
+          <div id="unit-shop-list" class="unit-shop-list" aria-label="ユニット一覧"></div>
+          <div id="unit-shop-detail" class="unit-shop-detail" aria-label="選択中のユニットの詳細"></div>
+        </section>
+        
+      </div>
+    </dialog>
+    <dialog id="unit-roster" class="unit-roster" aria-labelledby="unit-roster-title">
+      <header class="game-menu-header"><h2 id="unit-roster-title">ユニット一覧</h2><span id="unit-roster-count"></span><button id="unit-roster-close" class="button secondary" type="button">閉じる</button></header>
+      <p class="unit-roster-guide">一覧表示中は時間停止。ホバーで位置を確認、クリックで一覧を閉じて行動を指示します。</p>
+      <div class="unit-roster-scroll"><table class="unit-roster-table">
+        <thead><tr><th>画像</th><th>名前</th><th>レベル</th><th>HP</th><th>MP</th><th>現在の行動</th><th>設定</th></tr></thead>
+        <tbody id="unit-roster-body"></tbody>
+      </table></div>
+    </dialog>
+  </body>
+</html>
